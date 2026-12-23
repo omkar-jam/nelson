@@ -3,6 +3,7 @@ import {
   PutObjectCommand,
   DeleteObjectCommand,
 } from '@aws-sdk/client-s3';
+import { toMediaCdnUrl } from './media-cdn';
 
 const accountId = process.env.R2_ACCOUNT_ID;
 const accessKeyId = process.env.R2_ACCESS_KEY_ID;
@@ -43,7 +44,7 @@ export async function uploadToR2(
     })
   );
 
-  return `${publicUrl}/${key}`;
+  return toMediaCdnUrl(`${publicUrl}/${key}`);
 }
 
 export async function deleteFromR2(key: string): Promise<boolean> {
@@ -60,5 +61,5 @@ export async function deleteFromR2(key: string): Promise<boolean> {
 }
 
 export function getPublicUrl(key: string): string {
-  return `${publicUrl}/${key.replace(/^\//, '')}`;
+  return toMediaCdnUrl(`${publicUrl}/${key.replace(/^\//, '')}`);
 }

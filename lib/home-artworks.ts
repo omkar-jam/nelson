@@ -1,10 +1,11 @@
 import 'server-only';
 import { getArtworks } from './artworks';
 import { getHomeGalleryMediaType } from './gallery-media';
+import { toHeroPlaybackUrl, toMediaCdnUrl } from './media-cdn';
 import { getSetting, SETTING_KEYS } from './site-settings';
 
-/** Served from `public/videos/drone-hero.mov` */
-const FALLBACK_HERO_VIDEO = '/videos/drone-hero.mov';
+/** Served from `public/videos/drone-hero.mp4` */
+const FALLBACK_HERO_VIDEO = '/videos/drone-hero.mp4';
 /** Local still used when admin has not set a poster (keeps LCP off the video file). */
 const FALLBACK_HERO_POSTER = '/images/hero-poster-fallback.jpg';
 
@@ -45,8 +46,8 @@ export async function getHomeArtworkData(): Promise<HomeArtworkData> {
     getSetting(SETTING_KEYS.HERO_VIDEO_URL).catch(() => FALLBACK_HERO_VIDEO),
     getSetting(SETTING_KEYS.HERO_VIDEO_POSTER_URL).catch(() => FALLBACK_HERO_POSTER),
   ]);
-  const heroVideoUrl = heroVideoUrlRaw || FALLBACK_HERO_VIDEO;
-  const heroPosterUrl = (heroPosterUrlRaw || FALLBACK_HERO_POSTER).trim();
+  const heroVideoUrl = toHeroPlaybackUrl(heroVideoUrlRaw || FALLBACK_HERO_VIDEO);
+  const heroPosterUrl = toMediaCdnUrl((heroPosterUrlRaw || FALLBACK_HERO_POSTER).trim());
 
   let artworks: Awaited<ReturnType<typeof getArtworks>>;
   try {
@@ -64,10 +65,10 @@ export async function getHomeArtworkData(): Promise<HomeArtworkData> {
 
   const galleryVideos: HomeGalleryItem[] = validArtworks.map((a) => ({
     id: a.id,
-    src: a.mediaUrl,
+    src: toMediaCdnUrl(a.mediaUrl),
     title: a.title,
     type: getHomeGalleryMediaType(a.mediaUrl),
-    thumbUrl: a.thumbUrl ?? null,
+    thumbUrl: a.thumbUrl ? toMediaCdnUrl(a.thumbUrl) : null,
     detailPath: `/works/${a.id}`,
   }));
 

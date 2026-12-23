@@ -275,7 +275,7 @@ export default function AdminSettingsPage() {
         <Section title="Hero Video">
           <Field
             label="Hero video URL"
-            hint="Upload saves to storage and updates the site automatically. You can also paste a direct URL (R2, .mp4, .mov), YouTube link, or use /videos/drone-hero.mov for the bundled default."
+            hint="Upload saves to storage and updates the site automatically. You can also paste a direct URL (R2 CDN, .mp4, .mov), YouTube link, or use /videos/drone-hero.mp4 for the bundled default."
           >
             <div className="flex gap-2">
               <input
@@ -283,7 +283,7 @@ export default function AdminSettingsPage() {
                 value={settings.hero_video_url}
                 onChange={(e) => set('hero_video_url', e.target.value)}
                 className={inputClass + ' flex-1'}
-                placeholder="/videos/drone-hero.mov"
+                placeholder="/videos/drone-hero.mp4"
               />
               <label
                 className={`flex shrink-0 cursor-pointer items-center border border-plati-border bg-plati px-4 py-2 font-body text-body-sm transition hover:border-gleam hover:text-gleam ${

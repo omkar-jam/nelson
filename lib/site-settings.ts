@@ -37,7 +37,7 @@ function sanitizeBioMoreJson(value: string, fallback: string): string {
 }
 
 export const SETTING_DEFAULTS: Record<SettingKey, string> = {
-  hero_video_url: '/videos/drone-hero.mov',
+  hero_video_url: '/videos/drone-hero.mp4',
   hero_video_poster_url: '',
   bio_intro:
     'Nelson Ferreira is a master painter and draughtsman trained in the rigorous 15th-century and 19th-century Academic traditions. He specialises in silverpoint, oil glazing, and the sight-size method, and is widely regarded as one of the foremost practitioners of these historic techniques today.',

@@ -1,4 +1,19 @@
 /** @type {import('next').NextConfig} */
+function mediaRemotePattern(raw) {
+  if (!raw) return null;
+  try {
+    const hostname = new URL(raw).hostname;
+    if (!hostname) return null;
+    return { protocol: 'https', hostname, pathname: '/**' };
+  } catch {
+    return null;
+  }
+}
+
+const mediaRemotePatterns = [process.env.R2_CDN_URL, process.env.R2_PUBLIC_URL]
+  .map(mediaRemotePattern)
+  .filter(Boolean);
+
 const nextConfig = {
   output: 'standalone',
   compress: true,
@@ -28,6 +43,7 @@ const nextConfig = {
         hostname: 'i.ytimg.com',
         pathname: '/vi/**',
       },
+      ...mediaRemotePatterns,
     ],
   },
   async headers() {
@@ -74,6 +90,10 @@ const nextConfig = {
         headers: [
           {
             key: 'Cache-Control',
+            value: 'public, max-age=31536000, immutable',
+          },
+          {
+            key: 'CDN-Cache-Control',
             value: 'public, max-age=31536000, immutable',
           },
         ],

@@ -41,5 +41,6 @@ If you use the admin to upload artwork, set your **Cloudflare R2** (or S3) env v
 - `R2_SECRET_ACCESS_KEY`
 - `R2_BUCKET_NAME`
 - `R2_PUBLIC_URL`
+- `R2_CDN_URL` — optional custom domain on the bucket so hero video is served from the Cloudflare CDN. `*.r2.dev` is not cached.
 
 Without these, the app still runs; uploads in admin will fail until storage is configured.

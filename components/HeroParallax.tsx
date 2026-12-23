@@ -21,11 +21,6 @@ function getYouTubeId(videoSrc: string): string | null {
   return null;
 }
 
-function isNarrowViewport(): boolean {
-  if (typeof window === 'undefined') return true;
-  return window.matchMedia('(max-width: 767px)').matches;
-}
-
 interface HeroParallaxProps {
   children: React.ReactNode;
   videoSrc: string;
@@ -33,73 +28,40 @@ interface HeroParallaxProps {
   posterSrc?: string;
 }
 
-/** Hero media — no Framer (keeps mobile TBT low). Poster is LCP via next/image. */
+/** Hero media. Direct files start immediately; the poster stays up until the first frame. */
 export function HeroParallax({ children, videoSrc, posterSrc }: HeroParallaxProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [youtubeFrameLoaded, setYoutubeFrameLoaded] = useState(false);
   const [directVideoReady, setDirectVideoReady] = useState(false);
-  const [loadDirectVideo, setLoadDirectVideo] = useState(false);
   const youtubeId = getYouTubeId(videoSrc);
 
   const poster = posterSrc?.trim() || undefined;
+  const directSrc = !youtubeId && videoSrc.trim() ? videoSrc : '';
 
   useEffect(() => {
     setYoutubeFrameLoaded(false);
     setDirectVideoReady(false);
-    setLoadDirectVideo(false);
   }, [videoSrc]);
-
-  /**
-   * Defer hero MP4 so the poster can be LCP.
-   * On mobile: wait for gesture / long timeout (video is multi-MB).
-   * On desktop: load after short idle.
-   */
-  useEffect(() => {
-    if (youtubeId || !videoSrc.trim()) return;
-
-    let cancelled = false;
-    const start = () => {
-      if (!cancelled) setLoadDirectVideo(true);
-    };
-
-    const narrow = isNarrowViewport();
-
-    if (narrow) {
-      const onInteract = () => start();
-      window.addEventListener('pointerdown', onInteract, { once: true, passive: true });
-      window.addEventListener('scroll', onInteract, { once: true, passive: true });
-      const timer = window.setTimeout(start, 8000);
-      return () => {
-        cancelled = true;
-        window.removeEventListener('pointerdown', onInteract);
-        window.removeEventListener('scroll', onInteract);
-        window.clearTimeout(timer);
-      };
-    }
-
-    if (typeof window.requestIdleCallback === 'function') {
-      const id = window.requestIdleCallback(start, { timeout: 2500 });
-      return () => {
-        cancelled = true;
-        window.cancelIdleCallback(id);
-      };
-    }
-
-    const timer = window.setTimeout(start, 1500);
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [youtubeId, videoSrc]);
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!loadDirectVideo || !video || !videoSrc.trim()) return;
+    if (!video || !directSrc) return;
 
-    video.src = videoSrc;
-    video.load();
+    video.muted = true;
+    video.defaultMuted = true;
+
+    // Autoplay can reach HAVE_CURRENT_DATA before hydration attaches onCanPlay.
+    const markReady = () => setDirectVideoReady(true);
+    if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) markReady();
+    video.addEventListener('loadeddata', markReady);
+    video.addEventListener('playing', markReady);
+
     void video.play().catch(() => {});
-  }, [loadDirectVideo, videoSrc]);
+    return () => {
+      video.removeEventListener('loadeddata', markReady);
+      video.removeEventListener('playing', markReady);
+    };
+  }, [directSrc]);
 
   const embedUrl = youtubeId
     ? `https://www.youtube.com/embed/${youtubeId}?autoplay=1&mute=1&loop=1&playlist=${youtubeId}&controls=0&showinfo=0&rel=0&modestbranding=1`
@@ -149,16 +111,19 @@ export function HeroParallax({ children, videoSrc, posterSrc }: HeroParallaxProp
         ) : (
           <>
             {posterImage}
-            {loadDirectVideo ? (
+            {directSrc ? (
               <video
                 ref={videoRef}
+                src={directSrc}
                 autoPlay
                 muted
                 loop
                 playsInline
-                preload="none"
+                preload="auto"
                 poster={poster}
+                fetchPriority="high"
                 onCanPlay={() => setDirectVideoReady(true)}
+                onPlaying={() => setDirectVideoReady(true)}
                 className={`absolute inset-0 h-full w-full bg-plati-dark object-contain object-center transition-opacity duration-700 md:object-cover ${
                   directVideoReady || !poster ? 'opacity-100' : 'opacity-0'
                 }`}
