@@ -45,3 +45,6 @@ services:
         sync: false
       - key: EMAIL_FROM
         sync: false
+      # Optional R2 custom domain for CDN-cached hero video (e.g. https://media.example.com)
+      - key: R2_CDN_URL
+        sync: false

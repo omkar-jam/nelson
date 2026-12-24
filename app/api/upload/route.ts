@@ -44,7 +44,8 @@ function resolveUploadFolder(folderParam: string | null): string {
  */
 async function applyFaststart(
   buffer: Buffer,
-  ext: string
+  ext: string,
+  stripAudio: boolean
 ): Promise<{ buffer: Buffer; ext: string }> {
   const lowerExt = ext.toLowerCase();
   if (!FASTSTART_EXTENSIONS.has(lowerExt)) return { buffer, ext };
@@ -63,6 +64,7 @@ async function applyFaststart(
     await writeFile(inputPath, buffer);
     await execFileAsync('ffmpeg', [
       '-i', inputPath,
+      ...(stripAudio ? ['-map', '0:v:0', '-an'] : []),
       '-c', 'copy',
       '-movflags', '+faststart',
       '-y',
@@ -118,7 +120,7 @@ export async function POST(request: NextRequest) {
   let contentType = file.type || 'application/octet-stream';
 
   if (isLikelyVideo(file, ext)) {
-    const result = await applyFaststart(buffer, ext);
+    const result = await applyFaststart(buffer, ext, folder === 'hero');
     buffer = result.buffer;
     finalExt = result.ext;
     if (finalExt === 'mp4') contentType = 'video/mp4';

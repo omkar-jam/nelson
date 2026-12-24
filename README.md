@@ -94,5 +94,8 @@ To enable image uploads from the admin:
    - `R2_SECRET_ACCESS_KEY`
    - `R2_BUCKET_NAME`
    - `R2_PUBLIC_URL` — base public URL of the bucket (e.g. `https://pub-xxx.r2.dev`).
+   - `R2_CDN_URL` — optional custom domain on the same bucket (e.g. `https://media.example.com`). The `r2.dev` host is not CDN-cached; a custom domain is. After the domain is connected, stored `r2.dev` URLs are rewritten to this origin. Rebuild so `next/image` allows the new hostname.
+
+Until `R2_CDN_URL` is set, the homepage hero video is served from `/media/...` on this site with `Cache-Control: public, max-age=31536000, immutable`, and playback starts as soon as the page loads.
 
 If R2 is not set, admins can still add artworks by pasting an **Image URL** (e.g. from any host).
